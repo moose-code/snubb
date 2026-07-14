@@ -4,9 +4,7 @@ import { keccak256, toHex, createPublicClient, http, formatUnits } from "viem";
 import { mainnet } from "viem/chains";
 import {
   HypersyncClient,
-  LogField,
   JoinMode,
-  TransactionField,
   Decoder,
 } from "@envio-dev/hypersync-client";
 import chalk from "chalk";
@@ -20,6 +18,17 @@ import path from "path";
 import Table from "cli-table3";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
+
+function requireApiToken() {
+  const apiToken = process.env.ENVIO_API_TOKEN;
+  if (!apiToken) {
+    console.error(
+      "Missing ENVIO_API_TOKEN. Get a token at https://docs.envio.dev/docs/HyperSync/api-tokens"
+    );
+    process.exit(1);
+  }
+  return apiToken;
+}
 
 // Get directory of current module
 const __filename = fileURLToPath(import.meta.url);
@@ -107,7 +116,7 @@ networkData.forEach((chain, index) => {
     SUPPORTED_CHAINS[chain.chain_id] = {
       name: displayName,
       color: color,
-      hypersyncUrl: `http://${chain.chain_id}.hypersync.xyz`,
+      hypersyncUrl: `https://${chain.chain_id}.hypersync.xyz`,
     };
   }
 });
@@ -129,37 +138,37 @@ if (Object.keys(SUPPORTED_CHAINS).length === 0) {
     1: {
       name: "Ethereum",
       color: "cyan",
-      hypersyncUrl: "http://1.hypersync.xyz",
+      hypersyncUrl: "https://1.hypersync.xyz",
     },
     10: {
       name: "Optimism",
       color: "redBright",
-      hypersyncUrl: "http://10.hypersync.xyz",
+      hypersyncUrl: "https://10.hypersync.xyz",
     },
     137: {
       name: "Polygon",
       color: "magenta",
-      hypersyncUrl: "http://137.hypersync.xyz",
+      hypersyncUrl: "https://137.hypersync.xyz",
     },
     42161: {
       name: "Arbitrum",
       color: "blue",
-      hypersyncUrl: "http://42161.hypersync.xyz",
+      hypersyncUrl: "https://42161.hypersync.xyz",
     },
     8453: {
       name: "Base",
       color: "greenBright",
-      hypersyncUrl: "http://8453.hypersync.xyz",
+      hypersyncUrl: "https://8453.hypersync.xyz",
     },
     100: {
       name: "Gnosis",
       color: "green",
-      hypersyncUrl: "http://100.hypersync.xyz",
+      hypersyncUrl: "https://100.hypersync.xyz",
     },
     43114: {
       name: "Avalanche",
       color: "red",
-      hypersyncUrl: "http://43114.hypersync.xyz",
+      hypersyncUrl: "https://43114.hypersync.xyz",
     },
   };
 
@@ -515,7 +524,7 @@ if (options.chains.toLowerCase() === "many-networks") {
           name:
             chainData.name.charAt(0).toUpperCase() + chainData.name.slice(1),
           color: color,
-          hypersyncUrl: `http://${chainId}.hypersync.xyz`,
+          hypersyncUrl: `https://${chainId}.hypersync.xyz`,
         };
       }
 
@@ -701,21 +710,21 @@ const createQuery = (fromBlock) => ({
   ],
   fieldSelection: {
     log: [
-      LogField.BlockNumber,
-      LogField.LogIndex,
-      LogField.TransactionIndex,
-      LogField.TransactionHash,
-      LogField.Data,
-      LogField.Address,
-      LogField.Topic0,
-      LogField.Topic1,
-      LogField.Topic2,
-      LogField.Topic3,
+      "BlockNumber",
+      "LogIndex",
+      "TransactionIndex",
+      "TransactionHash",
+      "Data",
+      "Address",
+      "Topic0",
+      "Topic1",
+      "Topic2",
+      "Topic3",
     ],
     transaction: [
-      TransactionField.From,
-      TransactionField.To,
-      TransactionField.Hash,
+      "From",
+      "To",
+      "Hash",
     ],
   },
   joinMode: JoinMode.JoinTransactions,
@@ -1351,10 +1360,11 @@ async function main() {
       };
 
       // Initialize Hypersync client for this chain
-      const hypersyncUrl = `http://${chainId}.hypersync.xyz`;
+      const hypersyncUrl = `https://${chainId}.hypersync.xyz`;
       try {
-        const client = HypersyncClient.new({
+        const client = new HypersyncClient({
           url: hypersyncUrl,
+          apiToken: requireApiToken(),
         });
 
         // Get chain height
@@ -1650,10 +1660,11 @@ async function scanChain(chainId) {
   const colorName = chain.color || "white";
 
   // Initialize Hypersync client for this chain
-  const hypersyncUrl = `http://${chainId}.hypersync.xyz`;
-  const client = HypersyncClient.new({
-    url: hypersyncUrl,
-  });
+  const hypersyncUrl = `https://${chainId}.hypersync.xyz`;
+  const client = new HypersyncClient({
+          url: hypersyncUrl,
+          apiToken: requireApiToken(),
+        });
 
   // Create decoder for events
   const decoder = Decoder.fromSignatures([

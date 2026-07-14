@@ -4,6 +4,14 @@ A beautiful terminal UI for scanning blockchain token approvals and tracking you
 
 ![Terminal UI Screenshot](./preview.png)
 
+## API Token
+
+HyperSync requires an API token ([docs](https://docs.envio.dev/docs/HyperSync/api-tokens)):
+
+```bash
+export ENVIO_API_TOKEN="your-token-here"
+```
+
 ## Features
 
 - 🔍 Scans multiple blockchains for token approvals
