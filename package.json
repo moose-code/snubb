@@ -1,6 +1,6 @@
 {
   "name": "snubb",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "A beautiful terminal UI for scanning blockchain token approvals and tracking your exposure",
   "main": "index.js",
   "bin": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "update-chains": "node scripts/update-chains.mjs"
   },
   "keywords": [
     "ethereum",
@@ -34,20 +34,20 @@
   "type": "module",
   "license": "ISC",
   "dependencies": {
-    "@envio-dev/hypersync-client": "^1.4.0",
-    "blessed": "^0.1.81",
-    "blessed-contrib": "^4.11.0",
+    "@envio-dev/hypersync-client": "^1.5.0",
     "boxen": "^8.0.1",
-    "chalk": "^5.4.1",
-    "cli-spinners": "^2.9.2",
+    "chalk": "^5.6.2",
     "cli-table3": "^0.6.5",
     "commander": "^11.1.0",
-    "figlet": "^1.8.0",
-    "log-update": "^6.1.0",
-    "ora": "^7.0.1",
-    "viem": "^2.24.1"
+    "figlet": "^1.13.0",
+    "viem": "^2.58.10"
   },
   "engines": {
-    "node": ">=16"
-  }
+    "node": ">=18"
+  },
+  "files": [
+    "index.js",
+    "networkCache.json",
+    "rpcs.json"
+  ]
 }

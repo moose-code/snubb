@@ -1,388 +1,8 @@
 [
   {
-    "name": "metall2",
-    "tier": "STONE",
-    "chain_id": 1750,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "base",
-    "tier": "GOLD",
-    "chain_id": 8453,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "lisk",
-    "tier": "BRONZE",
-    "chain_id": 1135,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "shimmer-evm",
-    "tier": "STONE",
-    "chain_id": 148,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "unichain",
-    "tier": "STONE",
-    "chain_id": 130,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "arbitrum-nova",
-    "tier": "BRONZE",
-    "chain_id": 42170,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "moonbeam",
-    "tier": "SILVER",
-    "chain_id": 1284,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "arbitrum",
-    "tier": "GOLD",
-    "chain_id": 42161,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "xdc",
-    "tier": "SILVER",
-    "chain_id": 50,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "arbitrum-sepolia",
-    "tier": "TESTNET",
-    "chain_id": 421614,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "fuel-mainnet",
-    "tier": "GOLD",
-    "chain_id": 9889,
-    "ecosystem": "fuel"
-  },
-  {
-    "name": "flare",
-    "tier": "STONE",
-    "chain_id": 14,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "fantom",
-    "tier": "BRONZE",
-    "chain_id": 250,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "zircuit",
-    "tier": "STONE",
-    "chain_id": 48900,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "fuji",
-    "tier": "TESTNET",
-    "chain_id": 43113,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "xdc-testnet",
-    "tier": "TESTNET",
-    "chain_id": 51,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "bsc-testnet",
-    "tier": "TESTNET",
-    "chain_id": 97,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "holesky-token-test",
-    "tier": "HIDDEN",
-    "chain_id": 17000,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "ink",
-    "tier": "STONE",
-    "chain_id": 57073,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "holesky",
-    "tier": "TESTNET",
-    "chain_id": 17000,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "megaeth-testnet",
-    "tier": "STONE",
-    "chain_id": 6342,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "zora",
-    "tier": "STONE",
-    "chain_id": 7777777,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "lukso",
-    "tier": "STONE",
-    "chain_id": 42,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "morph-holesky",
-    "tier": "TESTNET",
-    "chain_id": 2810,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "polygon-zkevm",
-    "tier": "STONE",
-    "chain_id": 1101,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "chiliz",
-    "tier": "BRONZE",
-    "chain_id": 8888,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "manta",
-    "tier": "STONE",
-    "chain_id": 169,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "rootstock",
-    "tier": "BRONZE",
-    "chain_id": 30,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "merlin",
-    "tier": "STONE",
-    "chain_id": 4200,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "linea",
-    "tier": "BRONZE",
-    "chain_id": 59144,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "morph",
-    "tier": "STONE",
-    "chain_id": 2818,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "aurora",
-    "tier": "STONE",
-    "chain_id": 1313161554,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "boba",
-    "tier": "STONE",
-    "chain_id": 288,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "saakuru",
-    "tier": "STONE",
-    "chain_id": 7225878,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "extrabud",
-    "tier": "INTERNAL",
-    "chain_id": 283027429,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "metis",
-    "tier": "STONE",
-    "chain_id": 1088,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "citrea-testnet",
-    "tier": "STONE",
-    "chain_id": 5115,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "blast-sepolia",
-    "tier": "TESTNET",
-    "chain_id": 168587773,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "polygon",
-    "tier": "GOLD",
-    "chain_id": 137,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "zeta",
-    "tier": "STONE",
-    "chain_id": 7000,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "avalanche",
-    "tier": "BRONZE",
-    "chain_id": 43114,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "celo",
-    "tier": "STONE",
-    "chain_id": 42220,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "polygon-amoy",
-    "tier": "BRONZE",
-    "chain_id": 80002,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "lukso-testnet",
-    "tier": "TESTNET",
-    "chain_id": 4201,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "cyber",
-    "tier": "STONE",
-    "chain_id": 7560,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "gnosis-traces",
-    "tier": "BRONZE",
-    "chain_id": 100,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "bsc",
-    "tier": "BRONZE",
-    "chain_id": 56,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "abstract",
-    "tier": "STONE",
-    "chain_id": 2741,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "gnosis-chiado",
-    "tier": "TESTNET",
-    "chain_id": 10200,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "internal-test-chain",
-    "tier": "HIDDEN",
-    "chain_id": 16858666,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "berachain",
-    "tier": "STONE",
-    "chain_id": 80094,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "unichain-sepolia",
-    "tier": "TESTNET",
-    "chain_id": 1301,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "mantle",
-    "tier": "STONE",
-    "chain_id": 5000,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "base-sepolia",
-    "tier": "TESTNET",
-    "chain_id": 84532,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "optimism-sepolia",
-    "tier": "TESTNET",
-    "chain_id": 11155420,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "galadriel-devnet",
-    "tier": "TESTNET",
-    "chain_id": 696969,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "fraxtal",
-    "tier": "STONE",
-    "chain_id": 252,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "gnosis",
-    "tier": "GOLD",
-    "chain_id": 100,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "darwinia",
-    "tier": "STONE",
-    "chain_id": 46,
-    "additional_features": ["TRACES"],
-    "ecosystem": "evm"
-  },
-  {
-    "name": "harmony-shard-0",
-    "tier": "STONE",
-    "chain_id": 1666600000,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "sophon-testnet",
-    "tier": "TESTNET",
-    "chain_id": 531050104,
-    "ecosystem": "evm"
-  },
-  {
     "name": "eth",
     "tier": "GOLD",
     "chain_id": 1,
-    "additional_features": ["TRACES"],
-    "ecosystem": "evm"
-  },
-  {
-    "name": "mev-commit",
-    "tier": "STONE",
-    "chain_id": 17864,
-    "ecosystem": "evm"
-  },
-  {
-    "name": "opbnb",
-    "tier": "STONE",
-    "chain_id": 204,
     "ecosystem": "evm"
   },
   {
@@ -392,15 +12,99 @@
     "ecosystem": "evm"
   },
   {
-    "name": "mode",
+    "name": "flare",
     "tier": "STONE",
-    "chain_id": 34443,
+    "chain_id": 14,
     "ecosystem": "evm"
   },
   {
-    "name": "monad-testnet",
+    "name": "rootstock",
+    "tier": "STONE",
+    "chain_id": 30,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "lukso",
+    "tier": "BRONZE",
+    "chain_id": 42,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "bsc",
+    "tier": "BRONZE",
+    "chain_id": 56,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "bsc-testnet",
+    "tier": "TESTNET",
+    "chain_id": 97,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "gnosis",
     "tier": "GOLD",
-    "chain_id": 10143,
+    "chain_id": 100,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "unichain",
+    "tier": "BRONZE",
+    "chain_id": 130,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "polygon",
+    "tier": "SILVER",
+    "chain_id": 137,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "monad",
+    "tier": "GOLD",
+    "chain_id": 143,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "sonic",
+    "tier": "SILVER",
+    "chain_id": 146,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "shimmer-evm",
+    "tier": "STONE",
+    "chain_id": 148,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "manta",
+    "tier": "STONE",
+    "chain_id": 169,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "opbnb",
+    "tier": "BRONZE",
+    "chain_id": 204,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "fantom",
+    "tier": "STONE",
+    "chain_id": 250,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "fraxtal",
+    "tier": "STONE",
+    "chain_id": 252,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "boba",
+    "tier": "STONE",
+    "chain_id": 288,
     "ecosystem": "evm"
   },
   {
@@ -410,39 +114,63 @@
     "ecosystem": "evm"
   },
   {
-    "name": "blast",
+    "name": "worldchain",
     "tier": "BRONZE",
-    "chain_id": 81457,
+    "chain_id": 480,
     "ecosystem": "evm"
   },
   {
-    "name": "sophon",
-    "tier": "BRONZE",
-    "chain_id": 50104,
+    "name": "stables-kinship-grass",
+    "tier": "SILVER",
+    "chain_id": 988,
     "ecosystem": "evm"
   },
   {
-    "name": "moonbase-alpha",
+    "name": "hyperliquid",
+    "tier": "BRONZE",
+    "chain_id": 999,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "polygon-zkevm",
     "tier": "STONE",
-    "chain_id": 1287,
+    "chain_id": 1101,
     "ecosystem": "evm"
   },
   {
-    "name": "kroma",
+    "name": "lisk",
     "tier": "STONE",
-    "chain_id": 255,
+    "chain_id": 1135,
     "ecosystem": "evm"
   },
   {
-    "name": "sepolia",
-    "tier": "BRONZE",
-    "chain_id": 11155111,
+    "name": "moonbeam",
+    "tier": "STONE",
+    "chain_id": 1284,
     "ecosystem": "evm"
   },
   {
-    "name": "berachain-bartio",
+    "name": "sei-testnet",
     "tier": "TESTNET",
-    "chain_id": 80084,
+    "chain_id": 1328,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "sei",
+    "tier": "GOLD",
+    "chain_id": 1329,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "metall2",
+    "tier": "STONE",
+    "chain_id": 1750,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "injective",
+    "tier": "BRONZE",
+    "chain_id": 1776,
     "ecosystem": "evm"
   },
   {
@@ -452,27 +180,327 @@
     "ecosystem": "evm"
   },
   {
+    "name": "swell",
+    "tier": "STONE",
+    "chain_id": 1923,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "abstract",
+    "tier": "STONE",
+    "chain_id": 2741,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "morph",
+    "tier": "BRONZE",
+    "chain_id": 2818,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "citrea",
+    "tier": "BRONZE",
+    "chain_id": 4114,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "merlin",
+    "tier": "STONE",
+    "chain_id": 4200,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "lukso-testnet",
+    "tier": "TESTNET",
+    "chain_id": 4201,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "tempo",
+    "tier": "BRONZE",
+    "chain_id": 4217,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "megaeth",
+    "tier": "SILVER",
+    "chain_id": 4326,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "robinhood",
+    "tier": "BRONZE",
+    "chain_id": 4663,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "mantle",
+    "tier": "BRONZE",
+    "chain_id": 5000,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "somnia",
+    "tier": "GOLD",
+    "chain_id": 5031,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "arc-full",
+    "tier": "GOLD",
+    "chain_id": 5042,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "citrea-testnet",
+    "tier": "BRONZE",
+    "chain_id": 5115,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "superseed",
+    "tier": "STONE",
+    "chain_id": 5330,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "megaeth-testnet2",
+    "tier": "SILVER",
+    "chain_id": 6343,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "zeta",
+    "tier": "STONE",
+    "chain_id": 7000,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "cyber",
+    "tier": "STONE",
+    "chain_id": 7560,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "base",
+    "tier": "GOLD",
+    "chain_id": 8453,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "plasma",
+    "tier": "BRONZE",
+    "chain_id": 9745,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "monad-testnet",
+    "tier": "GOLD",
+    "chain_id": 10143,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "gnosis-chiado",
+    "tier": "TESTNET",
+    "chain_id": 10200,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "sonic-testnet",
+    "tier": "TESTNET",
+    "chain_id": 14601,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "curtis",
+    "tier": "STONE",
+    "chain_id": 33111,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "mode",
+    "tier": "STONE",
+    "chain_id": 34443,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "ab",
+    "tier": "STONE",
+    "chain_id": 36888,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "arbitrum",
+    "tier": "SILVER",
+    "chain_id": 42161,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "arbitrum-nova",
+    "tier": "BRONZE",
+    "chain_id": 42170,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "celo",
+    "tier": "BRONZE",
+    "chain_id": 42220,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "etherlink",
+    "tier": "BRONZE",
+    "chain_id": 42793,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "fuji",
+    "tier": "TESTNET",
+    "chain_id": 43113,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "avalanche",
+    "tier": "BRONZE",
+    "chain_id": 43114,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "zircuit",
+    "tier": "BRONZE",
+    "chain_id": 48900,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "sophon",
+    "tier": "STONE",
+    "chain_id": 50104,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "somnia-testnet",
+    "tier": "TESTNET",
+    "chain_id": 50312,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "ink",
+    "tier": "BRONZE",
+    "chain_id": 57073,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "linea",
+    "tier": "BRONZE",
+    "chain_id": 59144,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "polygon-amoy",
+    "tier": "BRONZE",
+    "chain_id": 80002,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "berachain",
+    "tier": "BRONZE",
+    "chain_id": 80094,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "blast",
+    "tier": "STONE",
+    "chain_id": 81457,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "base-sepolia",
+    "tier": "TESTNET",
+    "chain_id": 84532,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "chiliz",
+    "tier": "STONE",
+    "chain_id": 88888,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "plume",
+    "tier": "STONE",
+    "chain_id": 98866,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "elysium",
+    "tier": "SILVER",
+    "chain_id": 99901,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "arbitrum-sepolia",
+    "tier": "TESTNET",
+    "chain_id": 421614,
+    "ecosystem": "evm"
+  },
+  {
     "name": "scroll",
     "tier": "BRONZE",
     "chain_id": 534352,
     "ecosystem": "evm"
   },
   {
-    "name": "hyperliquid",
-    "tier": "BRONZE",
-    "chain_id": 645749,
+    "name": "hoodi",
+    "tier": "TESTNET",
+    "chain_id": 560048,
     "ecosystem": "evm"
   },
   {
-    "name": "hyperliquid-temp",
+    "name": "katana",
     "tier": "BRONZE",
-    "chain_id": 645748,
+    "chain_id": 747474,
     "ecosystem": "evm"
   },
   {
-    "name": "pharos-devnet",
+    "name": "arc-testnet",
     "tier": "STONE",
-    "chain_id": 50002,
+    "chain_id": 5042002,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "zora",
+    "tier": "STONE",
+    "chain_id": 7777777,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "sepolia",
+    "tier": "TESTNET",
+    "chain_id": 11155111,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "optimism-sepolia",
+    "tier": "TESTNET",
+    "chain_id": 11155420,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "tron",
+    "tier": "BRONZE",
+    "chain_id": 728126428,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "aurora",
+    "tier": "BRONZE",
+    "chain_id": 1313161554,
+    "ecosystem": "evm"
+  },
+  {
+    "name": "harmony-shard-0",
+    "tier": "STONE",
+    "chain_id": 1666600000,
     "ecosystem": "evm"
   }
 ]

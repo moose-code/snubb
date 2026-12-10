@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 
-import { keccak256, toHex, createPublicClient, http, formatUnits } from "viem";
+import {
+  keccak256,
+  toHex,
+  createPublicClient,
+  http,
+  formatUnits,
+  isAddress,
+} from "viem";
 import { mainnet } from "viem/chains";
 import {
   HypersyncClient,
@@ -10,7 +17,6 @@ import {
 import chalk from "chalk";
 import figlet from "figlet";
 import { Command } from "commander";
-import ora from "ora";
 import readline from "readline";
 import boxen from "boxen";
 import fs from "fs";
@@ -30,21 +36,57 @@ function requireApiToken() {
   return apiToken;
 }
 
+// Make one tiny query to check the API token. The client retries a rejected
+// token for most of a minute before failing, so catch that case up front.
+// Network trouble is left to the client's own retries.
+async function checkApiToken(url, apiToken) {
+  let res;
+  try {
+    res = await fetch(`${url}/query`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from_block: 0,
+        to_block: 1,
+        field_selection: { block: ["number"] },
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    return;
+  }
+  if (res.status === 401 || res.status === 403) {
+    const body = await res.json().catch(() => ({}));
+    console.error(
+      chalk.red(
+        `HyperSync rejected ENVIO_API_TOKEN: ${body.error || res.statusText}`
+      )
+    );
+    process.exit(1);
+  }
+}
+
 // Get directory of current module
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Import extraRpcs dynamically
-let extraRpcs = {};
+const pkg = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "./package.json"), "utf8")
+);
+
+// Public RPCs per chain id, used only to read token metadata.
+// Regenerate with: node scripts/update-chains.mjs
+let rpcsByChain = {};
 try {
-  const extraRpcsPath = path.resolve(__dirname, "./extraRpcs.js");
-  if (fs.existsSync(extraRpcsPath)) {
-    const module = await import(extraRpcsPath);
-    extraRpcs = module.default || {};
-  }
+  rpcsByChain = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, "./rpcs.json"), "utf8")
+  );
 } catch (error) {
   console.warn(
-    chalk.yellow(`Warning: Could not load extraRpcs.js: ${error.message}`)
+    chalk.yellow(`Warning: Could not load rpcs.json: ${error.message}`)
   );
 }
 
@@ -85,10 +127,11 @@ try {
 // List of preferred chains to include by default
 const PREFERRED_CHAINS = [
   "eth",
+  "base",
   "optimism",
   "arbitrum",
+  "polygon",
   "gnosis",
-  "xdc",
   "unichain",
   "avalanche",
 ];
@@ -221,16 +264,7 @@ async function fetchTokenMetadata(tokenAddress, chainId = 1) {
   }
 
   // Get RPC URLs for the chain
-  let rpcUrls = [];
-  if (extraRpcs[chainId]) {
-    extraRpcs[chainId].rpcs.forEach((rpc) => {
-      if (typeof rpc === "string") {
-        rpcUrls.push(rpc);
-      } else if (rpc.url) {
-        rpcUrls.push(rpc.url);
-      }
-    });
-  }
+  let rpcUrls = rpcsByChain[chainId] || [];
 
   // If no RPCs available, return default values
   if (rpcUrls.length === 0) {
@@ -246,83 +280,49 @@ async function fetchTokenMetadata(tokenAddress, chainId = 1) {
   // Shuffle RPC URLs to avoid always hitting the same one first
   rpcUrls = shuffleArray([...rpcUrls]);
 
-  let lastError = null;
-  let retryCount = 0;
-
-  // Try each RPC until one works, with exponential backoff between retries
-  for (const rpcUrl of rpcUrls) {
-    try {
-      if (rpcUrl.startsWith("wss://")) continue; // Skip WebSocket RPCs for now
-
-      // Add a small delay between retries with exponential backoff
-      if (retryCount > 0) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, Math.min(200 * Math.pow(1.5, retryCount), 2000))
-        );
-      }
-      retryCount++;
-
-      // Create a viem client with timeout
-      const client = createPublicClient({
-        chain: mainnet, // This is just for typing, we'll override with custom endpoint
-        transport: http(rpcUrl, {
-          timeout: 3000, // 3 second timeout for RPC calls
-          fetchOptions: {
-            headers: {
-              "Content-Type": "application/json",
-            },
-          },
-        }),
+  // Ask one RPC for name, symbol and decimals; throws if it gives neither
+  // name nor symbol. No viem retries: a dead RPC should fail fast.
+  const readMetadata = async (rpcUrl) => {
+    const client = createPublicClient({
+      chain: mainnet, // only for typing; the transport sets the endpoint
+      transport: http(rpcUrl, { timeout: 3000, retryCount: 0 }),
+    });
+    const read = (functionName) =>
+      client.readContract({
+        address: tokenAddress,
+        abi: ERC20_ABI,
+        functionName,
       });
+    const [name, symbol, decimals] = await Promise.all([
+      read("name").catch(() => null),
+      read("symbol").catch(() => null),
+      read("decimals").catch(() => 18),
+    ]);
+    if (name === null && symbol === null) {
+      throw new Error("Token metadata not available");
+    }
+    const finalName = name || "Unknown Token";
+    const finalSymbol = symbol || "???";
+    return {
+      success: true,
+      name: finalName,
+      symbol: finalSymbol,
+      decimals: Number(decimals),
+      formattedName: `${finalName} (${finalSymbol})`,
+    };
+  };
 
-      // Fetch token metadata (name, symbol, decimals) in parallel
-      const [name, symbol, decimals] = await Promise.all([
-        client
-          .readContract({
-            address: tokenAddress,
-            abi: ERC20_ABI,
-            functionName: "name",
-          })
-          .catch((e) => null),
-        client
-          .readContract({
-            address: tokenAddress,
-            abi: ERC20_ABI,
-            functionName: "symbol",
-          })
-          .catch((e) => null),
-        client
-          .readContract({
-            address: tokenAddress,
-            abi: ERC20_ABI,
-            functionName: "decimals",
-          })
-          .catch((e) => 18),
-      ]);
-
-      // If we got at least one piece of metadata
-      if (name !== null || symbol !== null) {
-        const finalName = name || "Unknown Token";
-        const finalSymbol = symbol || "???";
-
-        const metadata = {
-          success: true,
-          name: finalName,
-          symbol: finalSymbol,
-          decimals,
-          formattedName: `${finalName} (${finalSymbol})`,
-        };
-
-        // Cache the result
-        tokenMetadataCache.set(cacheKey, metadata);
-        return metadata;
-      }
-
-      // If both name and symbol are null, consider this attempt failed
-      lastError = new Error("Token metadata not available");
-    } catch (error) {
-      lastError = error;
-      // Continue to the next RPC if this one fails
+  // Public RPCs are often down, so race a few at a time
+  const PARALLEL_RPCS = 3;
+  for (let i = 0; i < rpcUrls.length; i += PARALLEL_RPCS) {
+    try {
+      const metadata = await Promise.any(
+        rpcUrls.slice(i, i + PARALLEL_RPCS).map(readMetadata)
+      );
+      tokenMetadataCache.set(cacheKey, metadata);
+      return metadata;
+    } catch {
+      // all in this batch failed; try the next few
     }
   }
 
@@ -385,7 +385,7 @@ const program = new Command();
 program
   .name("snubb")
   .description("Terminal UI for finding and revoking Ethereum token approvals")
-  .version("1.0.0")
+  .version(pkg.version)
   .option("-a, --address <address>", "Ethereum address to check approvals for")
   .option(
     "-c, --chains <chainIds>",
@@ -550,11 +550,20 @@ if (CHAIN_IDS.length === 0) {
   CHAIN_IDS.push(1); // Fallback to Ethereum mainnet
 }
 
-// Normalize address
-TARGET_ADDRESS = TARGET_ADDRESS.toLowerCase();
+// Normalize and validate address
+TARGET_ADDRESS = TARGET_ADDRESS.trim().toLowerCase();
 if (!TARGET_ADDRESS.startsWith("0x")) {
   TARGET_ADDRESS = "0x" + TARGET_ADDRESS;
 }
+if (!isAddress(TARGET_ADDRESS, { strict: false })) {
+  console.error(
+    chalk.red(`Error: '${options.address}' is not a valid address.`)
+  );
+  process.exit(1);
+}
+
+// Fail before drawing anything if there is no token
+const API_TOKEN = requireApiToken();
 
 // Address formatting for topic filtering
 const TARGET_ADDRESS_NO_PREFIX = TARGET_ADDRESS.substring(2).toLowerCase();
@@ -721,13 +730,9 @@ const createQuery = (fromBlock) => ({
       "Topic2",
       "Topic3",
     ],
-    transaction: [
-      "From",
-      "To",
-      "Hash",
-    ],
+    transaction: ["From", "To", "Hash"],
   },
-  joinMode: JoinMode.JoinTransactions,
+  joinMode: JoinMode.Default,
 });
 
 // Add a new state variable near the other global variables
@@ -977,9 +982,11 @@ function displayScanSummary() {
 
       // Create progress bar line with fixed spacing
       console.log(
-        `  ${paddedChainName}: [${stats.progressBar}] 100.00% ${chalk.green(
-          "✓ Complete"
-        )}`
+        stats.error
+          ? `  ${paddedChainName}: ${chalk.red("✗ Failed")}`
+          : `  ${paddedChainName}: [${stats.progressBar}] 100.00% ${chalk.green(
+              "✓ Complete"
+            )}`
       );
     }
   }
@@ -1039,7 +1046,7 @@ function displayScanSummary() {
 // Asynchronous function to fetch token metadata in background
 async function fetchTokenMetadataInBackground(startIdx, endIdx) {
   // Collection of unique token addresses on the current page
-  const tokensToFetch = new Set();
+  const tokensToFetch = new Map();
 
   // Collect all tokens that need metadata
   for (let i = startIdx; i < endIdx; i++) {
@@ -1049,7 +1056,7 @@ async function fetchTokenMetadataInBackground(startIdx, endIdx) {
 
       // Only fetch tokens that aren't already in the cache
       if (!tokenMetadataCache.has(cacheKey)) {
-        tokensToFetch.add({
+        tokensToFetch.set(cacheKey, {
           chainId: approval.chainId,
           tokenAddress: approval.tokenAddress,
         });
@@ -1061,7 +1068,7 @@ async function fetchTokenMetadataInBackground(startIdx, endIdx) {
   if (tokensToFetch.size === 0) return;
 
   // Fetch token metadata in parallel
-  const promises = Array.from(tokensToFetch).map(
+  const promises = Array.from(tokensToFetch.values()).map(
     async ({ chainId, tokenAddress }) => {
       await fetchTokenMetadata(tokenAddress, chainId);
     }
@@ -1340,6 +1347,8 @@ async function main() {
   }
   console.log("");
 
+  await checkApiToken(`https://${CHAIN_IDS[0]}.hypersync.xyz`, API_TOKEN);
+
   try {
     // Initialize chain statistics first (without spinner to show real-time progress)
     console.log(chalk.bold.yellow("INITIALIZING CHAINS"));
@@ -1364,7 +1373,7 @@ async function main() {
       try {
         const client = new HypersyncClient({
           url: hypersyncUrl,
-          apiToken: requireApiToken(),
+          apiToken: API_TOKEN,
         });
 
         // Get chain height
@@ -1402,10 +1411,10 @@ async function main() {
           return result;
         })
         .catch((error) => {
-          // Handle error, mark as complete
-          console.error(
-            chalk.red(`Error scanning chain ${chainId}: ${error.message}`)
-          );
+          // Mark the chain as failed; the others keep going
+          chainStats[chainId].error = error.message;
+          chainStats[chainId].endTime =
+            performance.now() - chainStats[chainId].startTime;
           chainStats[chainId].isScanning = false;
           chainStats[chainId].isComplete = true;
           displayScanProgress();
@@ -1429,8 +1438,24 @@ async function main() {
     // Clear the UI update interval (if not already cleared)
     clearInterval(uiUpdateInterval);
 
-    // Show completion message
-    console.log(chalk.green("\nAll chains scanned successfully!\n"));
+    // Show completion message, naming any chain that failed
+    const failed = CHAIN_IDS.filter((id) => chainStats[id]?.error);
+    if (failed.length === 0) {
+      console.log(chalk.green("\nAll chains scanned successfully!\n"));
+    } else {
+      console.log("");
+      for (const id of failed) {
+        console.log(
+          chalk.red(`Failed to scan ${SUPPORTED_CHAINS[id]?.name || id}: `) +
+            chainStats[id].error
+        );
+      }
+      console.log("");
+      if (failed.length === CHAIN_IDS.length) {
+        rl.close();
+        process.exit(1);
+      }
+    }
 
     // Process approvals from all chains
     approvalsList = [];
@@ -1609,6 +1634,15 @@ function displayScanProgress() {
       );
       process.stdout.write("\n");
     }
+    // If chain scan failed
+    else if (stats.error) {
+      process.stdout.write(
+        `\r${formatChainName(chainId).padEnd(chainNameWidth)}: ${chalk.red(
+          "✗ Failed"
+        )}                                                  `
+      );
+      process.stdout.write("\n");
+    }
     // If chain scan is complete
     else if (stats.isComplete) {
       const elapsedTime = (stats.endTime / 1000).toFixed(1);
@@ -1662,9 +1696,9 @@ async function scanChain(chainId) {
   // Initialize Hypersync client for this chain
   const hypersyncUrl = `https://${chainId}.hypersync.xyz`;
   const client = new HypersyncClient({
-          url: hypersyncUrl,
-          apiToken: requireApiToken(),
-        });
+    url: hypersyncUrl,
+    apiToken: API_TOKEN,
+  });
 
   // Create decoder for events
   const decoder = Decoder.fromSignatures([
@@ -1682,138 +1716,132 @@ async function scanChain(chainId) {
   // Start streaming events
   const stream = await client.stream(query, {});
 
+  // The client retries failed requests itself, so an error from recv() is
+  // final: let it reach main(), which marks the chain as failed.
   while (true) {
-    try {
-      const res = await stream.recv();
+    const res = await stream.recv();
 
-      // Exit if we've reached the end of the chain
-      if (res === null) {
-        break;
-      }
+    // Exit if we've reached the end of the chain
+    if (res === null) {
+      break;
+    }
 
-      // Track the last block we've seen
-      if (res.nextBlock) {
-        stats.lastBlockSeen = res.nextBlock;
-      }
+    // Track the last block we've seen
+    if (res.nextBlock) {
+      stats.lastBlockSeen = res.nextBlock;
+    }
 
-      // Process events
-      if (res.data && res.data.logs) {
-        stats.totalEvents += res.data.logs.length;
+    // Process events
+    if (res.data && res.data.logs) {
+      stats.totalEvents += res.data.logs.length;
 
-        // Decode logs
-        const decodedLogs = await decoder.decodeLogs(res.data.logs);
+      // Decode logs
+      const decodedLogs = await decoder.decodeLogs(res.data.logs);
 
-        // Process ERC20 events
-        for (let i = 0; i < decodedLogs.length; i++) {
-          const log = decodedLogs[i];
-          if (log === null) continue;
+      // Process ERC20 events
+      for (let i = 0; i < decodedLogs.length; i++) {
+        const log = decodedLogs[i];
+        if (log === null) continue;
 
-          try {
-            // Get the original raw log and transaction
-            const rawLog = res.data.logs[i];
-            if (!rawLog || !rawLog.topics || !rawLog.topics[0]) continue;
+        try {
+          // Get the original raw log and transaction
+          const rawLog = res.data.logs[i];
+          if (!rawLog || !rawLog.topics || !rawLog.topics[0]) continue;
 
-            const topic0 = rawLog.topics[0];
-            const tokenAddress = rawLog.address.toLowerCase();
+          const topic0 = rawLog.topics[0];
+          const tokenAddress = rawLog.address.toLowerCase();
 
-            // Find corresponding transaction for this log
-            const txHash = rawLog.transactionHash;
-            const transaction = res.data.transactions?.find(
-              (tx) => tx.hash === txHash
-            );
-            const txSender = transaction?.from?.toLowerCase() || null;
+          // Find corresponding transaction for this log
+          const txHash = rawLog.transactionHash;
+          const transaction = res.data.transactions?.find(
+            (tx) => tx.hash === txHash
+          );
+          const txSender = transaction?.from?.toLowerCase() || null;
 
-            if (topic0 === APPROVAL_TOPIC) {
-              // Get owner and spender from indexed parameters
-              const owner = log.indexed[0]?.val.toString().toLowerCase() || "";
-              const spender =
-                log.indexed[1]?.val.toString().toLowerCase() || "";
-              const amount = log.body[0]?.val || BigInt(0);
+          if (topic0 === APPROVAL_TOPIC) {
+            // Get owner and spender from indexed parameters
+            const owner = log.indexed[0]?.val.toString().toLowerCase() || "";
+            const spender = log.indexed[1]?.val.toString().toLowerCase() || "";
+            const amount = log.body[0]?.val || BigInt(0);
 
-              // Only track approvals where the target address is the owner
-              if (owner === TARGET_ADDRESS.toLowerCase()) {
-                // Initialize token in approvals map if needed
-                if (!approvals[tokenAddress]) {
-                  approvals[tokenAddress] = {};
-                }
-
-                // Store latest approval with block number for chronological ordering
-                approvals[tokenAddress][spender] = {
-                  amount,
-                  blockNumber: rawLog.blockNumber,
-                  txHash,
-                };
+            // Only track approvals where the target address is the owner
+            if (owner === TARGET_ADDRESS.toLowerCase()) {
+              // Initialize token in approvals map if needed
+              if (!approvals[tokenAddress]) {
+                approvals[tokenAddress] = {};
               }
-            } else if (topic0 === TRANSFER_TOPIC) {
-              // Get from and to from indexed parameters
-              const from = log.indexed[0]?.val.toString().toLowerCase() || "";
-              const to = log.indexed[1]?.val.toString().toLowerCase() || "";
-              const amount = log.body[0]?.val || BigInt(0);
 
-              // Track transfers where the target has approved a spender (from = target, to = any)
-              if (from === TARGET_ADDRESS.toLowerCase()) {
-                // Initialize token in transfers map if needed
-                if (!transfersUsingApprovals[tokenAddress]) {
-                  transfersUsingApprovals[tokenAddress] = {};
+              // Store latest approval with block number for chronological ordering
+              approvals[tokenAddress][spender] = {
+                amount,
+                blockNumber: rawLog.blockNumber,
+                txHash,
+              };
+            }
+          } else if (topic0 === TRANSFER_TOPIC) {
+            // Get from and to from indexed parameters
+            const from = log.indexed[0]?.val.toString().toLowerCase() || "";
+            const to = log.indexed[1]?.val.toString().toLowerCase() || "";
+            const amount = log.body[0]?.val || BigInt(0);
+
+            // Track transfers where the target has approved a spender (from = target, to = any)
+            if (from === TARGET_ADDRESS.toLowerCase()) {
+              // Initialize token in transfers map if needed
+              if (!transfersUsingApprovals[tokenAddress]) {
+                transfersUsingApprovals[tokenAddress] = {};
+              }
+
+              // Check two cases:
+              // 1. Transaction initiated by spender (typical approval usage)
+              // 2. Transaction initiated by owner but sent to a contract with approval
+              const isSpenderInitiated =
+                txSender && txSender !== from.toLowerCase();
+              const isOwnerInitiatedToSpender =
+                txSender === from.toLowerCase() && transaction?.to;
+
+              if (isSpenderInitiated) {
+                // Track against the transaction sender (spender)
+                if (!transfersUsingApprovals[tokenAddress][txSender]) {
+                  transfersUsingApprovals[tokenAddress][txSender] = BigInt(0);
                 }
+                transfersUsingApprovals[tokenAddress][txSender] += amount;
+              } else if (isOwnerInitiatedToSpender) {
+                // When owner initiates a transaction to a spender
+                const txTo = transaction.to.toLowerCase();
 
-                // Check two cases:
-                // 1. Transaction initiated by spender (typical approval usage)
-                // 2. Transaction initiated by owner but sent to a contract with approval
-                const isSpenderInitiated =
-                  txSender && txSender !== from.toLowerCase();
-                const isOwnerInitiatedToSpender =
-                  txSender === from.toLowerCase() && transaction?.to;
-
-                if (isSpenderInitiated) {
-                  // Track against the transaction sender (spender)
-                  if (!transfersUsingApprovals[tokenAddress][txSender]) {
-                    transfersUsingApprovals[tokenAddress][txSender] = BigInt(0);
+                // Check if txTo is an approved spender
+                if (approvals[tokenAddress]?.[txTo]) {
+                  if (!transfersUsingApprovals[tokenAddress][txTo]) {
+                    transfersUsingApprovals[tokenAddress][txTo] = BigInt(0);
                   }
-                  transfersUsingApprovals[tokenAddress][txSender] += amount;
-                } else if (isOwnerInitiatedToSpender) {
-                  // When owner initiates a transaction to a spender
-                  const txTo = transaction.to.toLowerCase();
-
-                  // Check if txTo is an approved spender
-                  if (approvals[tokenAddress]?.[txTo]) {
-                    if (!transfersUsingApprovals[tokenAddress][txTo]) {
-                      transfersUsingApprovals[tokenAddress][txTo] = BigInt(0);
-                    }
-                    transfersUsingApprovals[tokenAddress][txTo] += amount;
-                  }
+                  transfersUsingApprovals[tokenAddress][txTo] += amount;
                 }
               }
             }
-          } catch (error) {
-            // Silently ignore errors to prevent crashing
           }
+        } catch (error) {
+          // Silently ignore errors to prevent crashing
         }
       }
+    }
 
-      // Update query for next batch
-      if (res.nextBlock) {
-        query.fromBlock = res.nextBlock;
-      }
+    // Update query for next batch
+    if (res.nextBlock) {
+      query.fromBlock = res.nextBlock;
+    }
 
-      // Update progress display periodically
-      const now = Date.now();
-      if (now - lastOutputTime > 200) {
-        // More frequent updates (200ms)
-        const progress = Math.min(1, res.nextBlock / stats.height);
-        const seconds = (performance.now() - stats.startTime) / 1000;
-        stats.eventsPerSecond = Math.round(stats.totalEvents / seconds);
+    // Update progress display periodically
+    const now = Date.now();
+    if (now - lastOutputTime > 200) {
+      // More frequent updates (200ms)
+      const progress = Math.min(1, res.nextBlock / stats.height);
+      const seconds = (performance.now() - stats.startTime) / 1000;
+      stats.eventsPerSecond = Math.round(stats.totalEvents / seconds);
 
-        // Update progress bar using safe color
-        stats.progressBar = drawProgressBar(progress, 40, colorName);
+      // Update progress bar using safe color
+      stats.progressBar = drawProgressBar(progress, 40, colorName);
 
-        lastOutputTime = now;
-      }
-    } catch (error) {
-      // Log error but continue processing
-      console.error(
-        chalk.red(`Error processing chain ${chainId}: ${error.message}`)
-      );
+      lastOutputTime = now;
     }
   }
 

@@ -35,12 +35,23 @@ npx snubb --address YOUR_ETH_ADDRESS
 ## Usage
 
 ```bash
-# Scan for approvals for a specific address
+# Scan Ethereum for approvals given by an address
 snubb --address 0x7C25a8C86A04f40F2Db0434ab3A24b051FB3cA58
+
+# Scan specific chains by chain ID
+snubb --address 0x7C25a8C86A04f40F2Db0434ab3A24b051FB3cA58 --chains 1,8453,42161
+
+# Scan a set of popular chains (Ethereum, Base, Optimism, Arbitrum, Polygon, Gnosis, Unichain, Avalanche)
+snubb --address 0x7C25a8C86A04f40F2Db0434ab3A24b051FB3cA58 --chains many-networks
+
+# List every chain you can scan
+snubb --list-chains
 
 # Get help
 snubb --help
 ```
+
+Requires Node.js 18 or later on macOS or Linux. On Windows, use WSL: the HyperSync client ships no native Windows build.
 
 ## Navigation
 
@@ -78,16 +89,18 @@ The results show:
 ## Development
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/snubb.git
-
-# Install dependencies
+git clone https://github.com/moose-code/snubb.git
 cd snubb
-npm install
+pnpm install
 
 # Run locally
 node index.js --address YOUR_ETH_ADDRESS
+
+# Refresh the chain list and public RPC list (do this before each release)
+pnpm update-chains
 ```
+
+`networkCache.json` lists the chains HyperSync serves (from `chains.hyperquery.xyz`). `rpcs.json` holds public RPCs for those chains (from chainlist.org); snubb uses them only to look up token names, symbols and decimals.
 
 ## License
 
