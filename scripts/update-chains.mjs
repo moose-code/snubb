@@ -2,7 +2,7 @@
 // Regenerates networkCache.json and rpcs.json. Run before a release:
 //   node scripts/update-chains.mjs
 //
-// networkCache.json: the chains HyperSync serves (chains.hyperquery.xyz).
+// networkCache.json: the chains HyperSync serves (chains.enviodev.xyz).
 // rpcs.json: public RPCs for those chains, from chainlist.org, used only to
 // read token name/symbol/decimals. Keeps plain https endpoints and drops any
 // URL that needs or embeds an API key.
@@ -20,7 +20,7 @@ const getJson = async (url) => {
 };
 
 // "-traces" datasets share their chain's id; snubb only reads logs.
-const chains = (await getJson("https://chains.hyperquery.xyz/active_chains"))
+const chains = (await getJson("https://chains.enviodev.xyz/active_chains"))
   .filter(
     (c) => c.ecosystem === "evm" && c.chain_id && !c.name.endsWith("-traces")
   )

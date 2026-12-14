@@ -100,7 +100,7 @@ node index.js --address YOUR_ETH_ADDRESS
 pnpm update-chains
 ```
 
-`networkCache.json` lists the chains HyperSync serves (from `chains.hyperquery.xyz`). `rpcs.json` holds public RPCs for those chains (from chainlist.org); snubb uses them only to look up token names, symbols and decimals.
+`networkCache.json` lists the chains HyperSync serves (from `chains.enviodev.xyz`). `rpcs.json` holds public RPCs for those chains (from chainlist.org); snubb uses them only to look up token names, symbols and decimals.
 
 ## License
 
